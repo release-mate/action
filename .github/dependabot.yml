@@ -15,6 +15,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Also bump the packages that check-jsonschema pulls in.
+    allow:
+      - dependency-type: all
     groups:
       python:
         patterns:

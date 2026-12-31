@@ -56,9 +56,11 @@ jobs:
           version: 0.13.9
           require-checksums: true
 
-      # Fails if uv.lock does not match pyproject.toml.
+      # Fails if uv.lock does not match pyproject.toml. --no-build stops uv from
+      # building packages from source, which would run build tools that uv.lock
+      # does not pin. The Python version comes from .python-version.
       - name: Install check-jsonschema
-        run: uv sync --locked
+        run: uv sync --locked --no-build
 
       # Keep these in step with the check-* hooks in lefthook.yml.
       - name: check-jsonschema
