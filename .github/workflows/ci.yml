@@ -22,16 +22,6 @@ jobs:
       - name: actionlint
         uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
 
-      # Keep these in step with the check-* hooks in lefthook.yml.
-      - name: check-jsonschema
-        env:
-          CHECK_JSONSCHEMA_VERSION: 0.40.0
-        run: |
-          pipx install "check-jsonschema==${CHECK_JSONSCHEMA_VERSION}"
-          check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
-          check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
-          bin/check-release-please-schemas
-
       - name: gitleaks
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
@@ -46,6 +36,29 @@ jobs:
 
       - name: mado
         uses: akiomik/mado@176308a272e4057641ae1732e7b87c243b0c7829 # v0.4.0
+
+  # Separate from Lint because check-jsonschema's Python dependencies are not
+  # pinned. Keep secrets out of this job.
+  schemas:
+    name: Schemas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Keep these in step with the check-* hooks in lefthook.yml.
+      - name: check-jsonschema
+        env:
+          CHECK_JSONSCHEMA_VERSION: 0.40.0
+        run: |
+          pipx install "check-jsonschema==${CHECK_JSONSCHEMA_VERSION}"
+          check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
+          check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
+          bin/check-release-please-schemas
 
   contract:
     name: Action/workflow contract
