@@ -46,8 +46,8 @@ have() { command -v "$1" >/dev/null 2>&1; }
 readonly ACTIONLINT_VERSION="v1.7.12"
 readonly COMMITTED_VERSION="v1.1.11"
 readonly GITLEAKS_VERSION="v8.30.1"
-readonly LEFTHOOK_VERSION="v2.1.9"
-readonly MADO_VERSION="v0.3.0"
+readonly LEFTHOOK_VERSION="v2.1.14"
+readonly MADO_VERSION="v0.4.0"
 readonly SHELLCHECK_VERSION="v0.11.0"
 
 sha256_of() {

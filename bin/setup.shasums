@@ -25,12 +25,12 @@ crate-ci/committed v1.1.11 committed-v1.1.11-aarch64-unknown-linux-musl.tar.gz 9
 crate-ci/committed v1.1.11 committed-v1.1.11-x86_64-apple-darwin.tar.gz b1718d951c8a90539ffb7a81145fdadf81c6c9a1f17560be433a74c5b3f7bfca
 crate-ci/committed v1.1.11 committed-v1.1.11-aarch64-apple-darwin.tar.gz 98eae08e1b0715ef6446c4bd08352f21f3a3ce21535a35687a1e132bcb4fcac1
 
-evilmartians/lefthook v2.1.9 lefthook_2.1.9_Linux_x86_64 0d60b0d350c923963729574f6431171f0277788884ad0c6284fa0160c36e3877
-evilmartians/lefthook v2.1.9 lefthook_2.1.9_Linux_arm64 304321997336c450af6b5c0cc641c59141168866fca0b1fc3767e067812600a9
-evilmartians/lefthook v2.1.9 lefthook_2.1.9_MacOS_x86_64 0868b9b5b9cd807b0f9e0135fadaff1bd99fa026cccc15cbfd4510f0ee3b5431
-evilmartians/lefthook v2.1.9 lefthook_2.1.9_MacOS_arm64 fd506e05954af2062ce320d59ac1f5bf13fad8d694694a72bc6ef91e8c284e3d
+evilmartians/lefthook v2.1.14 lefthook_2.1.14_Linux_x86_64 3a00d7c023a701a72ee071a91d4c9f347a862fcd68295d8d8dffd02f92d81ddf
+evilmartians/lefthook v2.1.14 lefthook_2.1.14_Linux_arm64 9ae4807cac0956c67387e5a5cbd2d54ec712d59c48b44e2ce5e601be2f727baf
+evilmartians/lefthook v2.1.14 lefthook_2.1.14_MacOS_x86_64 6b72981f76138abcd5af4eab65eb72435f4c0b48ba20abadd12b0aaad551d647
+evilmartians/lefthook v2.1.14 lefthook_2.1.14_MacOS_arm64 22881605cdf99b3d7da67005d6a08d4bb90fed4730dde6e2d39e316750be1afe
 
-akiomik/mado v0.3.0 mado-Linux-gnu-x86_64.tar.gz aad845cd23c8c0417cdf87b8376b75e131c38e1cb890124790567735306de6d7
-akiomik/mado v0.3.0 mado-Linux-gnu-arm64.tar.gz ffcdd4845329a69bc729c0242abb6163f23495c0b04dbbaf608cbed43a2f4976
-akiomik/mado v0.3.0 mado-macOS-x86_64.tar.gz b8a3fb5cf3e84747c12a848fb87ce08c1c09dc5a957c1f74733bea6cb7f9d560
-akiomik/mado v0.3.0 mado-macOS-arm64.tar.gz 4000955c41799c839dbf1b4c3011ff1688bd31d0af88be282eec622a07ad9743
+akiomik/mado v0.4.0 mado-Linux-gnu-x86_64.tar.gz cb540bf0af659b7add3507f57bcd4025f2b6382d1509fb56bf9dd3f624eed380
+akiomik/mado v0.4.0 mado-Linux-gnu-arm64.tar.gz a9009893bdf59a81561f69a8de7d7860b3079ca148ec0a33f3ec3688d924c4e4
+akiomik/mado v0.4.0 mado-macOS-x86_64.tar.gz 723c21d9e02ef7612bcf62c68a795e63e297f3bece8282a7470b5ca39eb69a60
+akiomik/mado v0.4.0 mado-macOS-arm64.tar.gz 8a646da7c4381580710594f3de54e65bc1b13e0610a6504d598e1f66f6ec9dff
