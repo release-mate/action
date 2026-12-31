@@ -26,13 +26,11 @@ jobs:
       - name: check-jsonschema
         env:
           CHECK_JSONSCHEMA_VERSION: 0.40.0
-          RELEASE_PLEASE_SCHEMAS: https://raw.githubusercontent.com/googleapis/release-please/main/schemas
         run: |
           pipx install "check-jsonschema==${CHECK_JSONSCHEMA_VERSION}"
           check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
           check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
-          check-jsonschema --schemafile "${RELEASE_PLEASE_SCHEMAS}/config.json" release-please-config.json
-          check-jsonschema --schemafile "${RELEASE_PLEASE_SCHEMAS}/manifest.json" .release-please-manifest.json
+          bin/check-release-please-schemas
 
       - name: gitleaks
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
@@ -43,7 +41,7 @@ jobs:
       - name: shellcheck
         uses: ludeeus/action-shellcheck@00b27aa7cb85167568cb48a3838b75f4265f2bca # 2.0.0
         with:
-          additional_files: bin/setup
+          additional_files: bin/setup bin/check-release-please-schemas
           severity: warning
 
       - name: mado

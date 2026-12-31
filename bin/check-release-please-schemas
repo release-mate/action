@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Check the release-please config and manifest against the schemas of the
+# release-please version we actually run.
+#
+# release-please.yml pins release-please-action to a commit. The lockfile
+# at that commit gives the release-please version, and the schemas are
+# read from that version's tag. Bumping the action moves the schemas too.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+readonly WORKFLOW=".github/workflows/release-please.yml"
+readonly RAW="https://raw.githubusercontent.com/googleapis"
+
+err() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+action_sha="$(sed -nE 's/.*googleapis\/release-please-action@([0-9a-f]{40}).*/\1/p' "$WORKFLOW")"
+[[ "$action_sha" =~ ^[0-9a-f]{40}$ ]] \
+  || err "expected one release-please-action commit in ${WORKFLOW}"
+
+lockfile="$(curl -fsSL "${RAW}/release-please-action/${action_sha}/package-lock.json")" \
+  || err "could not download the release-please-action lockfile"
+version="$(sed -nE '/"node_modules\/release-please": \{/,/"version"/s/.*"version": "([^"]+)".*/\1/p' <<<"$lockfile")"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+  || err "could not find the release-please version in the action's lockfile"
+
+schemas="${RAW}/release-please/v${version}/schemas"
+printf 'release-please %s\n' "$version"
+check-jsonschema --schemafile "${schemas}/config.json" release-please-config.json
+check-jsonschema --schemafile "${schemas}/manifest.json" .release-please-manifest.json
