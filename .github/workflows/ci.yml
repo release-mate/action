@@ -36,3 +36,41 @@ jobs:
 
       - name: mado
         uses: akiomik/mado@176308a272e4057641ae1732e7b87c243b0c7829 # v0.4.0
+
+  contract:
+    name: Action/workflow contract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare inputs and outputs
+        run: |
+          set -euo pipefail
+
+          action_inputs=$(yq -r '.inputs | keys | .[]' action.yml | sort)
+          workflow_inputs=$(yq -r '.on.workflow_call.inputs | keys | .[]' \
+            .github/workflows/release-please.yml | sort)
+          action_outputs=$(yq -r '.outputs | keys | .[]' action.yml | sort)
+          workflow_outputs=$(yq -r '.on.workflow_call.outputs | keys | .[]' \
+            .github/workflows/release-please.yml | sort)
+
+          # action.yml takes secrets as inputs; reusable workflow declares
+          # them under `secrets:`. Reusable workflow also has `runs-on` since
+          # it owns its runner; composite action inherits the caller's runner.
+          action_comparable=$(echo "$action_inputs" \
+            | grep -vE '^(client-id|app-private-key)$' || true)
+          workflow_comparable=$(echo "$workflow_inputs" \
+            | grep -vE '^(runs-on)$' || true)
+
+          if ! diff <(echo "$action_comparable") <(echo "$workflow_comparable"); then
+            echo "::error::input drift between action.yml and release-please.yml"
+            exit 1
+          fi
+
+          if ! diff <(echo "$action_outputs") <(echo "$workflow_outputs"); then
+            echo "::error::output drift between action.yml and release-please.yml"
+            exit 1
+          fi
