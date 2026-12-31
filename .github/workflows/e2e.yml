@@ -28,17 +28,5 @@ jobs:
 
       - name: Verify token authenticates against repo API
         env:
-          TOKEN: ${{ steps.token.outputs.token }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::error::token output is empty"
-            exit 1
-          fi
-          status=$(curl -sS -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}")
-          if [ "$status" != "200" ]; then
-            echo "::error::repo API returned ${status}"
-            exit 1
-          fi
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: gh api --silent "repos/${GITHUB_REPOSITORY}"
