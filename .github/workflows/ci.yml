@@ -22,6 +22,18 @@ jobs:
       - name: actionlint
         uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
 
+      # Keep these in step with the check-* hooks in lefthook.yml.
+      - name: check-jsonschema
+        env:
+          CHECK_JSONSCHEMA_VERSION: 0.40.0
+          RELEASE_PLEASE_SCHEMAS: https://raw.githubusercontent.com/googleapis/release-please/main/schemas
+        run: |
+          pipx install "check-jsonschema==${CHECK_JSONSCHEMA_VERSION}"
+          check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
+          check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
+          check-jsonschema --schemafile "${RELEASE_PLEASE_SCHEMAS}/config.json" release-please-config.json
+          check-jsonschema --schemafile "${RELEASE_PLEASE_SCHEMAS}/manifest.json" .release-please-manifest.json
+
       - name: gitleaks
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
