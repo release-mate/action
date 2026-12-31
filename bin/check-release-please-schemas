@@ -7,14 +7,37 @@
 # file, and the schemas from that version's tag. Bumping the action moves the
 # schemas too. Do not use the action's package-lock.json: it can name a newer
 # version than the one in the bundle.
+#
+# Usage: bin/check-release-please-schemas [--staged]
+#
+# With --staged, check the files as they are in the git index, not on disk.
+# The pre-commit hook uses this so that unstaged edits do not affect the result.
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+# An exported CDPATH could send a relative cd to another folder.
+CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 readonly WORKFLOW=".github/workflows/release-please.yml"
+readonly CONFIG="release-please-config.json"
+readonly MANIFEST=".release-please-manifest.json"
 readonly RAW="https://raw.githubusercontent.com/googleapis"
 
 err() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+case "$*" in
+  "") ;;
+  --staged)
+    staged_dir="$(mktemp -d)"
+    trap 'rm -rf "$staged_dir"' EXIT
+    mkdir -p "${staged_dir}/$(dirname "$WORKFLOW")"
+    for file in "$WORKFLOW" "$CONFIG" "$MANIFEST"; do
+      git cat-file blob ":${file}" >"${staged_dir}/${file}" \
+        || err "could not read ${file} from the git index"
+    done
+    cd -- "$staged_dir"
+    ;;
+  *) err "usage: bin/check-release-please-schemas [--staged]" ;;
+esac
 
 action_sha="$(sed -nE 's/.*googleapis\/release-please-action@([0-9a-f]{40}).*/\1/p' "$WORKFLOW")"
 [[ "$action_sha" =~ ^[0-9a-f]{40}$ ]] \
@@ -28,5 +51,5 @@ version="$(sed -nE "s/^exports\.VERSION = '([^']+)';.*/\1/p" <<<"$bundle")"
 
 schemas="${RAW}/release-please/v${version}/schemas"
 printf 'release-please %s\n' "$version"
-check-jsonschema --schemafile "${schemas}/config.json" release-please-config.json
-check-jsonschema --schemafile "${schemas}/manifest.json" .release-please-manifest.json
+check-jsonschema --schemafile "${schemas}/config.json" "$CONFIG"
+check-jsonschema --schemafile "${schemas}/manifest.json" "$MANIFEST"

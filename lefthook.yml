@@ -12,7 +12,7 @@ pre-commit:
       run: check-jsonschema --builtin-schema vendor.github-workflows {staged_files}
     check-release-please-schemas:
       glob: "{release-please-config.json,.release-please-manifest.json,.github/workflows/release-please.yml,bin/check-release-please-schemas}"
-      run: bin/check-release-please-schemas
+      run: bin/check-release-please-schemas --staged
     gitleaks:
       run: gitleaks protect --staged --redact --no-banner
     mado:
