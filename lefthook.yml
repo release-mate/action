@@ -1,3 +1,5 @@
+# The check-* hooks run through uv, so they use the versions in uv.lock, as CI
+# does.
 pre-commit:
   parallel: true
   commands:
@@ -6,13 +8,13 @@ pre-commit:
       run: actionlint {staged_files}
     check-dependabot:
       glob: ".github/dependabot.{yml,yaml}"
-      run: check-jsonschema --builtin-schema vendor.dependabot {staged_files}
+      run: uv run --locked --no-build check-jsonschema --builtin-schema vendor.dependabot {staged_files}
     check-github-workflows:
       glob: ".github/workflows/*.yml"
-      run: check-jsonschema --builtin-schema vendor.github-workflows {staged_files}
+      run: uv run --locked --no-build check-jsonschema --builtin-schema vendor.github-workflows {staged_files}
     check-release-please-schemas:
       glob: "{release-please-config.json,.release-please-manifest.json,.github/workflows/release-please.yml,bin/check-release-please-schemas}"
-      run: bin/check-release-please-schemas --staged
+      run: uv run --locked --no-build bin/check-release-please-schemas --staged
     gitleaks:
       run: gitleaks protect --staged --redact --no-banner
     mado:

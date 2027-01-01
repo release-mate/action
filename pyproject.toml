@@ -1,4 +1,4 @@
-# Python tools used by CI. uv.lock pins every package by hash.
+# Python tools used by CI and the git hooks. uv.lock pins every package by hash.
 [project]
 name = "release-mate-action-tools"
 version = "0.0.0"

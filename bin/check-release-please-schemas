@@ -8,7 +8,9 @@
 # schemas too. Do not use the action's package-lock.json: it can name a newer
 # version than the one in the bundle.
 #
-# Usage: bin/check-release-please-schemas [--staged]
+# Usage: uv run bin/check-release-please-schemas [--staged]
+#
+# uv puts the check-jsonschema version from uv.lock on PATH.
 #
 # With --staged, check the files as they are in the git index, not on disk.
 # The pre-commit hook uses this so that unstaged edits do not affect the result.
