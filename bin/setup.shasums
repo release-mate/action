@@ -5,10 +5,10 @@
 #
 # Format: <owner/repo> <version-tag> <asset-filename> <sha256>
 
-rhysd/actionlint v1.7.12 actionlint_1.7.12_linux_amd64.tar.gz 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
-rhysd/actionlint v1.7.12 actionlint_1.7.12_linux_arm64.tar.gz 325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6
-rhysd/actionlint v1.7.12 actionlint_1.7.12_darwin_amd64.tar.gz 5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644
-rhysd/actionlint v1.7.12 actionlint_1.7.12_darwin_arm64.tar.gz aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f
+jdx/arbitre v3.3.0 arbitre_3.3.0_linux_amd64.tar.gz 56bae65c472f5ab3ce72501dbd3d8fa335a78d7f2148f01c1de57de71f437c76
+jdx/arbitre v3.3.0 arbitre_3.3.0_linux_arm64.tar.gz dde2ec0c77df98965b725c4d2a244210db5bbfb3035395019affb64f917344c4
+jdx/arbitre v3.3.0 arbitre_3.3.0_darwin_amd64.tar.gz d9b4bc014b491b5c7a355b38d3f4c0376f0ea4543e8b4a77f350b13c2145a380
+jdx/arbitre v3.3.0 arbitre_3.3.0_darwin_arm64.tar.gz 1b3df942e12039887fdfc53af27da50b88769629afad7bb32287e235a58133f5
 
 gitleaks/gitleaks v8.30.1 gitleaks_8.30.1_linux_x64.tar.gz 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 gitleaks/gitleaks v8.30.1 gitleaks_8.30.1_linux_arm64.tar.gz e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080

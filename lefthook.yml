@@ -1,9 +1,9 @@
 pre-commit:
   parallel: true
   commands:
-    actionlint:
-      glob: ".github/workflows/*.yml"
-      run: actionlint {staged_files}
+    arbitre:
+      glob: "{.github/workflows/*.yml,.github/dependabot.yml,action.yml}"
+      run: arbitre {staged_files}
     check-dependabot:
       glob: ".github/dependabot.{yml,yaml}"
       run: check-jsonschema --builtin-schema vendor.dependabot {staged_files}

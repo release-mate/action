@@ -43,7 +43,7 @@ log() { printf '==> %s\n' "$*"; }
 err() { printf 'error: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-readonly ACTIONLINT_VERSION="v1.7.12"
+readonly ARBITRE_VERSION="v3.3.0"
 readonly COMMITTED_VERSION="v1.1.11"
 readonly GITLEAKS_VERSION="v8.30.1"
 readonly LEFTHOOK_VERSION="v2.1.14"
@@ -227,8 +227,8 @@ main() {
   install_tool lefthook evilmartians/lefthook "$LEFTHOOK_VERSION" \
     "lefthook_${LEFTHOOK_VERSION#v}_{os}_{arch}" \
     MacOS Linux x86_64 arm64
-  install_tool actionlint rhysd/actionlint "$ACTIONLINT_VERSION" \
-    "actionlint_${ACTIONLINT_VERSION#v}_{os}_{arch}.tar.gz" \
+  install_tool arbitre jdx/arbitre "$ARBITRE_VERSION" \
+    "arbitre_${ARBITRE_VERSION#v}_{os}_{arch}.tar.gz" \
     darwin linux amd64 arm64
   install_tool gitleaks gitleaks/gitleaks "$GITLEAKS_VERSION" \
     "gitleaks_${GITLEAKS_VERSION#v}_{os}_{arch}.tar.gz" \
