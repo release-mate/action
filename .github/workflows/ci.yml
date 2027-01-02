@@ -35,7 +35,7 @@ jobs:
           severity: warning
 
       - name: mado
-        uses: akiomik/mado@176308a272e4057641ae1732e7b87c243b0c7829 # v0.4.0
+        uses: akiomik/mado@64a88ffa30107469893e0cee6ad41d0cb2f3222b # v0.5.0
 
   # Separate from Lint because it runs third-party Python packages. uv.lock pins
   # them by hash. Keep secrets out of this job.
