@@ -40,6 +40,9 @@ flowchart LR
 
 ## Usage
 
+New to Release Mate? The [user guides](docs/README.md) take you through setup,
+releases and common problems step by step.
+
 **Prerequisite:** your organization has registered a Release Mate GitHub App
 and installed it on the consumer repository. See
 [release-mate](https://github.com/release-mate) for setup. The app
@@ -176,7 +179,7 @@ To report a security issue in this action, see [SECURITY.md](SECURITY.md).
 ## Contributing
 
 Run `./bin/setup` once after cloning to install the developer toolchain
-(lefthook, actionlint, gitleaks, mado, committed) and wire up the git hooks.
+(lefthook, arbitre, gitleaks, mado, committed) and wire up the git hooks.
 Supported on macOS and Linux.
 
 Pre-commit hooks lint the workflow YAML, scan for accidentally committed
