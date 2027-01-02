@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/release-mate/action/compare/v1.3.0...v1.3.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **workflow:** Stop the release job if it runs for over 60 minutes ([#51](https://github.com/release-mate/action/issues/51)) ([64e02eb](https://github.com/release-mate/action/commit/64e02eb7c56a733b233236a2fd75ed8ce4065fd5))
+
 ## [1.3.0](https://github.com/release-mate/action/compare/v1.2.0...v1.3.0) (2027-01-02)
 
 
