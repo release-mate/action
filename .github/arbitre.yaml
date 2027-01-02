@@ -1,1 +1,7 @@
-profile: correctness
+profile: default
+
+rules:
+  # Warn only, so this does not fail the build. The app token gets every
+  # permission the app has. Asking for fewer can break callers whose app lacks
+  # one of them.
+  github-app: warn

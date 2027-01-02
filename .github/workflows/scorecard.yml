@@ -7,12 +7,17 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: scorecard-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:
   analysis:
     name: Analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       security-events: write
       id-token: write
