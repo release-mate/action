@@ -49,5 +49,17 @@ commit-msg:
 
 pre-push:
   commands:
+    # The release-please check is left out here because in pre-commit it reads the
+    # git index. The command below checks the commits being pushed instead.
     full-check:
-      run: lefthook run pre-commit --all-files
+      run: LEFTHOOK_EXCLUDE=check-release-please-schemas lefthook run pre-commit --all-files
+    check-release-please-schemas:
+      # Git sends one line per ref: local ref, local commit, remote ref, remote
+      # commit. The local commit is all zeros when a branch is being deleted.
+      use_stdin: true
+      run: |
+        while read -r _ commit remote_ref _; do
+          case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+          case "$commit" in *[!0]*) ;; *) continue ;; esac
+          uv run --frozen --no-build bin/check-release-please-schemas --commit "$commit" </dev/null || exit 1
+        done
