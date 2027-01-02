@@ -24,10 +24,13 @@
 #   5. Only then is the archive extracted and the binary copied to
 #      `~/.local/bin`.
 #
-# The only exception is `check-jsonschema`, which has no platform
-# binary release and is installed via Homebrew. Bumping a `*_VERSION`
-# constant requires regenerating the matching rows in
-# `bin/setup.shasums`.
+# The only exception is `check-jsonschema`, a Python package. uv installs
+# it into `.venv`, and `uv.lock` pins it and its dependencies by hash. If
+# the Python version in `.python-version` is missing, uv downloads it too.
+#
+# Bumping a `*_VERSION` constant requires regenerating the matching rows
+# in `bin/setup.shasums`. Keep `UV_VERSION` in step with the uv version
+# in `.github/workflows/ci.yml`.
 #
 # Static analyzers occasionally flag the curl + extract pattern as
 # "download then run / not pinned by hash" — the pinning happens at
@@ -48,9 +51,10 @@ have() { command -v "$1" >/dev/null 2>&1; }
 readonly ACTIONLINT_VERSION="v1.7.12"
 readonly COMMITTED_VERSION="v1.1.11"
 readonly GITLEAKS_VERSION="v8.30.1"
-readonly LEFTHOOK_VERSION="v2.1.9"
-readonly MADO_VERSION="v0.3.0"
+readonly LEFTHOOK_VERSION="v2.1.14"
+readonly MADO_VERSION="v0.4.0"
 readonly SHELLCHECK_VERSION="v0.11.0"
+readonly UV_VERSION="0.13.9"
 
 sha256_of() {
   if have shasum; then
@@ -226,18 +230,6 @@ install_tool() {
   install_github_release_asset "$repo" "$binary_name" "$asset_name" "$version"
 }
 
-install_check_jsonschema() {
-  if have check-jsonschema; then
-    log "check-jsonschema already installed"
-    return
-  fi
-  if ! have brew; then
-    err "check-jsonschema not found and Homebrew unavailable. Install Homebrew (https://brew.sh) and re-run, or install check-jsonschema yourself."
-  fi
-  log "installing check-jsonschema via Homebrew"
-  brew install check-jsonschema
-}
-
 main() {
   cd "$REPO_ROOT"
 
@@ -267,10 +259,21 @@ main() {
   install_tool committed crate-ci/committed "$COMMITTED_VERSION" \
     "committed-${COMMITTED_VERSION}-{arch}-{os}.tar.gz" \
     apple-darwin unknown-linux-musl x86_64 aarch64
-  install_check_jsonschema
+  install_tool uv astral-sh/uv "$UV_VERSION" \
+    "uv-{arch}-{os}.tar.gz" \
+    apple-darwin unknown-linux-musl x86_64 aarch64
 
+  # Wire the hooks before running uv, so that the secret scan and linters
+  # still run on commit if uv fails.
   log "wiring git hooks"
   lefthook install
+
+  # An older uv may already be on PATH. uv checks itself against
+  # `required-version` in pyproject.toml and stops if it is too old.
+  # --frozen installs from uv.lock as it is, whatever the user's own uv settings.
+  log "installing check-jsonschema into .venv"
+  uv sync --frozen --no-build \
+    || err "uv sync failed. Fix the uv error above, then run bin/setup again."
 
   case ":${original_path}:" in
     *":${BIN_DIR}:"*) ;;

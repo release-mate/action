@@ -19,3 +19,6 @@ lefthook-local.yml
 
 # npm modules
 node_modules/
+
+# Python virtual environment
+.venv/

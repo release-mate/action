@@ -1,3 +1,6 @@
+# The check-* hooks run through uv, so they use the versions in uv.lock, as CI
+# does. They use --frozen, not --locked, so that a contributor's own uv settings
+# cannot make uv reject the lockfile. CI uses --locked to catch a stale lockfile.
 pre-commit:
   parallel: true
   commands:
@@ -6,16 +9,13 @@ pre-commit:
       run: actionlint {staged_files}
     check-dependabot:
       glob: ".github/dependabot.{yml,yaml}"
-      run: check-jsonschema --builtin-schema vendor.dependabot {staged_files}
+      run: uv run --frozen --no-build check-jsonschema --builtin-schema vendor.dependabot {staged_files}
     check-github-workflows:
       glob: ".github/workflows/*.yml"
-      run: check-jsonschema --builtin-schema vendor.github-workflows {staged_files}
-    check-release-please-config:
-      glob: "release-please-config.json"
-      run: check-jsonschema --schemafile https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json {staged_files}
-    check-release-please-manifest:
-      glob: ".release-please-manifest.json"
-      run: check-jsonschema --schemafile https://raw.githubusercontent.com/googleapis/release-please/main/schemas/manifest.json {staged_files}
+      run: uv run --frozen --no-build check-jsonschema --builtin-schema vendor.github-workflows {staged_files}
+    check-release-please-schemas:
+      glob: "{release-please-config.json,.release-please-manifest.json,.github/workflows/release-please.yml,bin/check-release-please-schemas}"
+      run: uv run --frozen --no-build bin/check-release-please-schemas --staged
     gitleaks:
       run: gitleaks protect --staged --redact --no-banner
     mado:
@@ -49,5 +49,17 @@ commit-msg:
 
 pre-push:
   commands:
+    # The release-please check is left out here because in pre-commit it reads the
+    # git index. The command below checks the commits being pushed instead.
     full-check:
-      run: lefthook run pre-commit --all-files
+      run: LEFTHOOK_EXCLUDE=check-release-please-schemas lefthook run pre-commit --all-files
+    check-release-please-schemas:
+      # Git sends one line per ref: local ref, local commit, remote ref, remote
+      # commit. The local commit is all zeros when a branch is being deleted.
+      use_stdin: true
+      run: |
+        while read -r _ commit remote_ref _; do
+          case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+          case "$commit" in *[!0]*) ;; *) continue ;; esac
+          uv run --frozen --no-build bin/check-release-please-schemas --commit "$commit" </dev/null || exit 1
+        done
