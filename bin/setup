@@ -245,9 +245,10 @@ main() {
 
   # An older uv may already be on PATH. uv checks itself against
   # `required-version` in pyproject.toml and stops if it is too old.
+  # --frozen installs from uv.lock as it is, whatever the user's own uv settings.
   log "installing check-jsonschema into .venv"
-  uv sync --locked --no-build \
-    || err "uv sync failed. If your uv is too old, upgrade it, then run bin/setup again."
+  uv sync --frozen --no-build \
+    || err "uv sync failed. Fix the uv error above, then run bin/setup again."
 
   case ":${original_path}:" in
     *":${BIN_DIR}:"*) ;;
