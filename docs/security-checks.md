@@ -16,6 +16,18 @@ To report a problem yourself, follow the [security policy](../SECURITY.md).
 | gitleaks | Secrets | Each pull request | Any secret |
 | Dependabot alerts | New problems in dependencies we already use | All the time | Does not run on pull requests |
 
+## Why we do not use fuzzing
+
+Fuzzing feeds random data to a program to find bugs. It works best on code that
+reads data from people you do not trust.
+
+Release Mate has no code like that. It passes your inputs to other actions, and
+never to a script of its own. The scripts in `bin` are only for work on this
+project, and do not run in your workflow.
+
+This is why the OpenSSF Scorecard gives us no points for fuzzing. If we add code
+that reads untrusted data, we will add fuzzing for it.
+
 ## How soon we fix problems
 
 The time starts when we learn of the problem. It covers our own code and our
