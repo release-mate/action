@@ -19,8 +19,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: actionlint
-        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
+      - name: arbitre
+        uses: jdx/arbitre@7a7f6425ae6be844ae1f26b08d837b41a190ba15 # v3.3.0
 
       - name: gitleaks
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
