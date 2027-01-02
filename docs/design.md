@@ -38,10 +38,10 @@ sequenceDiagram
     G-->>T: Short-lived token
     T->>R: Token
     R->>G: Read commits, config and version file
-    alt There are changes to release
+    opt There are changes to release
         R->>G: Open or update the release pull request
     end
-    alt A release pull request was merged
+    opt A release pull request was merged
         R->>G: Create the tag and GitHub Release
     end
     R-->>W: Outputs, such as the new tag
