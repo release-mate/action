@@ -66,7 +66,7 @@ on:
 
 jobs:
   release:
-    uses: release-mate/action/.github/workflows/release-please.yml@v1.2.0
+    uses: release-mate/action/.github/workflows/release-please.yml@v1.3.0
     secrets:
       client-id: ${{ secrets.RELEASE_MATE_CLIENT_ID }}
       app-private-key: ${{ secrets.RELEASE_MATE_PRIVATE_KEY }}
@@ -83,7 +83,7 @@ there instead:
 ```yaml
 jobs:
   release:
-    uses: your-org/release-tooling/.github/workflows/release-please.yml@v1.2.0
+    uses: your-org/release-tooling/.github/workflows/release-please.yml@v1.3.0
     secrets:
       client-id: ${{ secrets.RELEASE_MATE_CLIENT_ID }}
       app-private-key: ${{ secrets.RELEASE_MATE_PRIVATE_KEY }}
@@ -117,7 +117,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: release-mate/action@v1.2.0
+      - uses: release-mate/action@v1.3.0
         with:
           client-id: ${{ secrets.RELEASE_MATE_CLIENT_ID }}
           app-private-key: ${{ secrets.RELEASE_MATE_PRIVATE_KEY }}
