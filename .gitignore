@@ -20,5 +20,8 @@ lefthook-local.yml
 # npm modules
 node_modules/
 
+# Private keys, such as the GitHub App key
+*.pem
+
 # Python virtual environment
 .venv/
