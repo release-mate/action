@@ -1,7 +1,7 @@
 # Security assessment
 
-This page lists the most likely and most harmful security problems in Release
-Mate, and what we do about them. Read the [design](design.md) first to see how
+This page is our threat model. It shows where someone could attack Release Mate,
+the most likely and most harmful problems, and what we do about them. Read the [design](design.md) first to see how
 the parts fit together.
 
 To report a problem, follow the [security policy](../SECURITY.md).
@@ -19,6 +19,30 @@ To report a problem, follow the [security policy](../SECURITY.md).
 
 We trust GitHub, the organization owner, and the two actions that Release Mate
 runs. We do not trust commit messages, pull request text, or code from forks.
+
+## Where an attack could start
+
+| Way in | Who controls it | What protects it | Risk |
+|--------|-----------------|------------------|------|
+| The private key secret | Your organization | GitHub secrets, and who can push to your repositories | [Stolen key](#the-private-key-is-stolen) |
+| The inputs | Whoever edits your workflow | They are passed to the actions, never to a script | [Too much access](#the-app-has-too-much-access) |
+| Commit and pull request text | Anyone whose change you merge | Release Mate never runs it | [Output text](#output-text-runs-as-code) |
+| The two actions we run | Their maintainers | Pinned to a full commit SHA | [Action taken over](#an-action-we-use-is-taken-over) |
+| This repository and its tags | Our maintainers | Pull requests, CI, two-factor authentication and locked releases | [Release Mate taken over](#release-mate-is-taken-over) |
+| Pull requests to this repository | Anyone | Code from forks gets no secrets and a read-only token | [Release Mate taken over](#release-mate-is-taken-over) |
+| Other steps in the same job | Whoever edits your workflow | The reusable workflow has a job of its own | [Leaked token](#the-token-leaks) |
+| Downloads in `bin/setup` | The tools' maintainers | Hashes kept in this repository | [Changed download](#a-setup-download-is-changed) |
+
+Release Mate has no server, no open ports and no webhooks.
+
+### The most sensitive steps
+
+1. **Getting the token.** This is the only step that sees the private key. It
+   asks for a token that works on one repository.
+2. **Making the release.** This step can change code, tags and releases. It gets
+   the token, but not the key.
+3. **Moving `v1`.** Our Publish workflow does this after each release. It decides
+   what code `@v1` users run.
 
 ## Main risks
 
@@ -112,6 +136,11 @@ run harmful code there. This does not affect people who only use Release Mate.
 before it is unpacked or run.
 
 **What is left:** A bad hash could be merged by mistake.
+
+## Related pages
+
+- [How we handle secrets](secrets.md)
+- [How we handle security findings](security-checks.md)
 
 ## Keep this up to date
 

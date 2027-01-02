@@ -103,11 +103,8 @@ From `v1.3.0` on, the tag for each release is locked, so it always points to the
 same code. `v1` moves to each new 1.x release. Tags older than `v1.3.0` are not
 locked.
 
-GitHub also signs each locked release. To check one, run:
-
-```bash
-gh release verify v1.3.0 --repo release-mate/action
-```
+GitHub also signs each locked release. See [Check that a release is
+real](verify-a-release.md).
 
 [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot)
 can keep tags and commit SHAs up to date for you.
