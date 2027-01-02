@@ -13,7 +13,7 @@ a composite action. Both run the same two steps.
 | Actor | What it does |
 |-------|--------------|
 | Organization owner | Registers the GitHub App, installs it, and saves its key as a secret |
-| Contributor | Merges changes and release pull requests in your repository |
+| Maintainer | Merges changes and release pull requests in your repository |
 | Your workflow | Starts Release Mate and passes it the secrets |
 | GitHub Actions runner | Runs the steps |
 | Release Mate | Runs the two actions below and passes back the results |
@@ -26,13 +26,13 @@ a composite action. Both run the same two steps.
 
 ```mermaid
 sequenceDiagram
-    participant C as Contributor
+    participant M as Maintainer
     participant W as Your workflow
     participant T as create-github-app-token
     participant R as release-please-action
     participant G as GitHub API
 
-    C->>W: Merge a change into main
+    M->>W: Merge a change into main
     W->>T: Client ID and private key
     T->>G: Ask for a token for this repository
     G-->>T: Short-lived token
