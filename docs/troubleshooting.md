@@ -56,7 +56,8 @@ The `path` and `include-component-in-tag` inputs have no effect. Set them in the
 ## A later job does not run
 
 - Compare outputs with text: `== 'true'`.
-- For packages in folders, use `releases_created` and `paths_released`. See
+- For packages in folders, use `releases_created`, `paths_released` and
+  `all_outputs`. See
   [Release many packages from one repository](monorepos.md).
 
 ## The workflow is not allowed to run
