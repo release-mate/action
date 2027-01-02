@@ -1,0 +1,93 @@
+# Release many packages from one repository
+
+Each package can have its own version, changelog and tag. You set this up in the
+release-please config. The workflow stays the same.
+
+## 1. List your packages
+
+In `release-please-config.json`, add each package's folder:
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": true,
+  "packages": {
+    "packages/api": {
+      "component": "api"
+    },
+    "packages/web": {
+      "component": "web"
+    }
+  }
+}
+```
+
+`include-component-in-tag` puts the package name in the tag, such as
+`api-v1.2.0`. This stops two packages from using the same tag. Set it in this
+file. The workflow input with the same name has no effect.
+
+## 2. Set the versions
+
+In `.release-please-manifest.json`, add the current version of each package:
+
+```json
+{
+  "packages/api": "1.2.0",
+  "packages/web": "0.4.1"
+}
+```
+
+## 3. Choose how many pull requests you want
+
+By default, all packages share one release pull request. To get one for each
+package, add this to the top level of the config:
+
+```json
+{
+  "separate-pull-requests": true
+}
+```
+
+## Run steps for each released package
+
+Use `paths_released`. It lists the folders that were released.
+
+To run a job once for each package:
+
+```yaml
+jobs:
+  release:
+    uses: release-mate/action/.github/workflows/release-please.yml@v1
+    secrets:
+      client-id: ${{ secrets.RELEASE_MATE_CLIENT_ID }}
+      app-private-key: ${{ secrets.RELEASE_MATE_PRIVATE_KEY }}
+
+  publish:
+    needs: release
+    if: needs.release.outputs.releases_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        path: ${{ fromJSON(needs.release.outputs.paths_released) }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./publish.sh
+        working-directory: ${{ matrix.path }}
+```
+
+To run a job for one package only, change the `if` line:
+
+```yaml
+if: contains(fromJSON(needs.release.outputs.paths_released), 'packages/api')
+```
+
+Do not use `release_created` or `tag_name` for packages in folders. They are only
+set for the root package (`.`).
+
+## Learn more
+
+The [release-please guide](https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md)
+covers every config option.
