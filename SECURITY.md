@@ -2,8 +2,22 @@
 
 ## Supported versions
 
-The latest tagged release of Release Mate receives security updates. Older
-tagged versions do not.
+Only the latest release gets bug fixes and security updates.
+
+| Version | Supported |
+|---------|-----------|
+| Latest release | Yes, until the next release comes out |
+| Any older release | No |
+
+Support for a release ends as soon as a newer one is published. We do not copy
+fixes back to older releases. To get a fix, move to the latest release.
+
+`@v1` always points to the latest 1.x release. When there is a 2.0 release, 1.x
+stops getting updates, and so does `@v1`. The release notes will say so.
+
+[How we handle security findings](docs/security-checks.md) says how soon we fix
+problems. To check that a release is real, see [Check that a release is
+real](docs/verify-a-release.md).
 
 ## Reporting a vulnerability
 

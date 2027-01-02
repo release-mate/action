@@ -56,9 +56,7 @@ For a large change, open an issue first so that we can agree on the approach.
 - **Matching inputs and outputs.** The action and the reusable workflow offer
   the same ones. If you change one file, change the other. CI compares their
   names.
-- **Tests.** If you add behavior that CI can check, add a check for it in
-  `.github/workflows/ci.yml`. If it cannot be checked there, say in the pull
-  request how you tested it.
+- **Tests.** Major changes must add or update tests. See [Tests](#tests).
 - **Docs.** Update the [user guides](docs/README.md) when you change how
   something works. Use short words and short sentences.
 - **Design and security docs.** Update the [design](docs/design.md) and the
@@ -68,6 +66,50 @@ For a large change, open an issue first so that we can agree on the approach.
 - **Safe workflows.** Give each job only the permissions it needs. Do not put
   `${{ }}` inside a `run` script. Pass the value as an environment variable.
 - **No secrets.** Never commit a key or token, even an old one.
+
+## Tests
+
+Release Mate has no code of its own to unit test. Our tests check that its files
+are correct and agree with each other, and that it can get a token.
+
+| Test | What it checks | When it runs |
+|------|----------------|--------------|
+| Action/workflow contract | The action and the workflow have the same inputs and outputs | Each pull request |
+| Schemas | The config and workflow files are valid | Each commit, if you change those files, and each pull request |
+| Lint | Mistakes in workflows, scripts and Markdown, and secrets | Each commit, for the files you change, and each pull request |
+| Token mint | The app can get a token that works | Every Monday, and when a maintainer starts it |
+
+The pull request tests also run on each push to `main`.
+
+### Run them yourself
+
+```bash
+lefthook run pre-commit --all-files
+```
+
+This runs the Schemas and Lint checks. It needs internet access. The other two
+run only on GitHub.
+
+### Read the results
+
+A green tick means that the test passed. If one fails, open it from the pull
+request to see the file and the problem. Contract failures list the names that
+do not match: `<` is only in the action, and `>` is only in the workflow. Fix the
+problem and push again.
+
+### When to add a test
+
+A major change must add or update a test in `.github/workflows/ci.yml`. A change
+is major if it:
+
+- Adds, removes or changes an input, output or secret
+- Changes how the key or token is handled
+- Adds a step, or changes what a step does
+- Changes how `bin/setup` downloads or checks tools
+
+If GitHub cannot test it on a pull request, say why, and how you tested it, in
+the pull request. Fixes for bugs should add a test that would have caught the
+bug, where that is possible.
 
 ## Commit messages
 

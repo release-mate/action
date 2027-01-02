@@ -22,9 +22,12 @@ a personal access token (PAT).
 
 - [Inputs and outputs](inputs-and-outputs.md)
 - [Fix common problems](troubleshooting.md)
+- [Check that a release is real](verify-a-release.md)
 
 ## Learn how it works
 
 - [Design](design.md)
 - [Security assessment](security-assessment.md)
 - [Dependencies](dependencies.md)
+- [How we handle secrets](secrets.md)
+- [How we handle security findings](security-checks.md)
