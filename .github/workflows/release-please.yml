@@ -81,6 +81,7 @@ jobs:
   release-please:
     name: Release Please
     runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 60
     permissions: {}
     outputs:
       release_created: ${{ steps.release-please.outputs.release_created }}
