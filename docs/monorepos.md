@@ -88,9 +88,11 @@ if: contains(fromJSON(needs.release.outputs.paths_released), 'packages/api')
 
 Use `all_outputs`. It holds the details of each released package. Each name
 starts with the package's folder, then two dashes, such as
-`packages/api--tag_name`.
+`packages/api--tag_name`. Names for the root package (`.`) have no prefix, such as
+`tag_name`.
 
-This job checks out each package at its own tag:
+This job checks out each package at its own tag. It works for the root package
+too:
 
 ```yaml
   publish:
@@ -103,8 +105,8 @@ This job checks out each package at its own tag:
       matrix:
         path: ${{ fromJSON(needs.release.outputs.paths_released) }}
     env:
-      TAG: ${{ fromJSON(needs.release.outputs.all_outputs)[format('{0}--tag_name', matrix.path)] }}
-      VERSION: ${{ fromJSON(needs.release.outputs.all_outputs)[format('{0}--version', matrix.path)] }}
+      TAG: ${{ fromJSON(needs.release.outputs.all_outputs)[format(matrix.path == '.' && 'tag_name' || '{0}--tag_name', matrix.path)] }}
+      VERSION: ${{ fromJSON(needs.release.outputs.all_outputs)[format(matrix.path == '.' && 'version' || '{0}--version', matrix.path)] }}
     steps:
       - uses: actions/checkout@v7
         with:
