@@ -71,6 +71,9 @@ on:
       pr:
         description: JSON describing the release pull request, when one was opened or updated.
         value: ${{ jobs.release-please.outputs.pr }}
+      all_outputs:
+        description: JSON object of every output release-please set in this run, including outputs for each package such as packages/api--tag_name.
+        value: ${{ jobs.release-please.outputs.all_outputs }}
 
 permissions: {}
 
@@ -85,6 +88,7 @@ jobs:
       paths_released: ${{ steps.release-please.outputs.paths_released }}
       tag_name: ${{ steps.release-please.outputs.tag_name }}
       pr: ${{ steps.release-please.outputs.pr }}
+      all_outputs: ${{ toJSON(steps.release-please.outputs) }}
     steps:
       - name: Mint installation token
         id: token

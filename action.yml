@@ -61,6 +61,9 @@ outputs:
   pr:
     description: JSON describing the release pull request, when one was opened or updated.
     value: ${{ steps.release-please.outputs.pr }}
+  all_outputs:
+    description: JSON object of every output release-please set in this run, including outputs for each package such as packages/api--tag_name.
+    value: ${{ toJSON(steps.release-please.outputs) }}
 
 runs:
   using: composite

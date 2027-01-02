@@ -64,10 +64,36 @@ Every output is text. Compare with `'true'`, not `true`.
 | `tag_name` | The new tag for the root package, such as `v1.2.0`. Empty if it was not released. |
 | `paths_released` | A JSON list of the paths released, such as `["."]`. `[]` if none. |
 | `pr` | Details of the release pull request, as JSON. Empty if none was opened or updated. |
+| `all_outputs` | Everything release-please returned, as one JSON object. Use it to get the tag or version of each package. |
 
 If a run opens more than one pull request, `pr` holds only the first.
 
-With `skip-github-release` on, only `pr` is set. With `skip-github-pull-request`
-on, `pr` is empty.
+With `skip-github-release` on, `releases_created`, `release_created`, `tag_name`
+and `paths_released` are empty. With `skip-github-pull-request` on, `pr` is empty.
+
+### What is in `all_outputs`
+
+For the root package, names are plain, such as `tag_name`. For a package in a
+folder, the name starts with the folder and two dashes:
+
+```json
+{
+  "releases_created": "true",
+  "paths_released": "[\"packages/api\"]",
+  "packages/api--release_created": "true",
+  "packages/api--tag_name": "api-v1.3.0",
+  "packages/api--version": "1.3.0"
+}
+```
+
+This example is cut short. The release-please action has the
+[full list of names](https://github.com/googleapis/release-please-action#outputs).
+
+Only packages released in this run are listed. Every value is text. A name that
+is not there reads as empty.
+
+`all_outputs` includes release notes and pull request text. Read single values
+from it, as the [monorepo guide](monorepos.md#get-the-tag-or-version-of-each-package)
+shows. Do not paste the whole object into a `run` script.
 
 See [Run steps after a release](after-a-release.md) for examples.

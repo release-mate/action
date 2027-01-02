@@ -84,8 +84,44 @@ To run a job for one package only, change the `if` line:
 if: contains(fromJSON(needs.release.outputs.paths_released), 'packages/api')
 ```
 
-Do not use `release_created` or `tag_name` for packages in folders. They are only
-set for the root package (`.`).
+### Get the tag or version of each package
+
+Use `all_outputs`. It holds the details of each released package. Each name
+starts with the package's folder, then two dashes, such as
+`packages/api--tag_name`.
+
+This job checks out each package at its own tag:
+
+```yaml
+  publish:
+    needs: release
+    if: needs.release.outputs.releases_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        path: ${{ fromJSON(needs.release.outputs.paths_released) }}
+    env:
+      TAG: ${{ fromJSON(needs.release.outputs.all_outputs)[format('{0}--tag_name', matrix.path)] }}
+      VERSION: ${{ fromJSON(needs.release.outputs.all_outputs)[format('{0}--version', matrix.path)] }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - run: ./publish.sh "$VERSION"
+        working-directory: ${{ matrix.path }}
+```
+
+For one package, write its folder in full:
+
+```yaml
+env:
+  TAG: ${{ fromJSON(needs.release.outputs.all_outputs)['packages/api--tag_name'] }}
+```
+
+The separate `release_created` and `tag_name` outputs are only set for the root
+package (`.`). Do not use them for packages in folders.
 
 ## Learn more
 
