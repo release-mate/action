@@ -179,7 +179,7 @@ To report a security issue in this action, see [SECURITY.md](SECURITY.md).
 ## Contributing
 
 Run `./bin/setup` once after cloning to install the developer toolchain
-(lefthook, actionlint, gitleaks, mado, committed) and wire up the git hooks.
+(lefthook, arbitre, gitleaks, mado, committed) and wire up the git hooks.
 Supported on macOS and Linux.
 
 Pre-commit hooks lint the workflow YAML, scan for accidentally committed
