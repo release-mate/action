@@ -11,3 +11,20 @@ updates:
     commit-message:
       prefix: build
       include: scope
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week before using a new release, so that a bad one can be pulled first.
+    cooldown:
+      default-days: 7
+    # Also bump the packages that check-jsonschema pulls in.
+    allow:
+      - dependency-type: all
+    groups:
+      python:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: build
+      include: scope

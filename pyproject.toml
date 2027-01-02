@@ -1,0 +1,11 @@
+# Python tools used by CI and the git hooks. uv.lock pins every package by hash.
+[project]
+name = "release-mate-action-tools"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = ["check-jsonschema==0.40.0"]
+
+[tool.uv]
+# Older versions cannot install the stable release of Python 3.14.
+required-version = ">=0.9.0"
+package = false

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Check the release-please config and manifest against the schemas of the
+# release-please version we actually run.
+#
+# release-please.yml pins release-please-action to a commit. The action runs
+# its prebuilt dist/index.js, so the release-please version is read from that
+# file, and the schemas from that version's tag. Bumping the action moves the
+# schemas too. Do not use the action's package-lock.json: it can name a newer
+# version than the one in the bundle.
+#
+# Usage: uv run bin/check-release-please-schemas [--staged | --commit <commit>]
+#
+# uv puts the check-jsonschema version from uv.lock on PATH.
+#
+# With --staged, check the files as they are in the git index, not on disk.
+# The pre-commit hook uses this so that unstaged edits do not affect the result.
+#
+# With --commit, check the files as they are in that commit. The pre-push hook
+# uses this to check what is being pushed.
+set -euo pipefail
+
+# An exported CDPATH could send a relative cd to another folder.
+CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+readonly WORKFLOW=".github/workflows/release-please.yml"
+readonly CONFIG="release-please-config.json"
+readonly MANIFEST=".release-please-manifest.json"
+readonly RAW="https://raw.githubusercontent.com/googleapis"
+
+err() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+# Copy the files from git to a temporary folder and go there.
+# $1 is a commit, or empty for the git index.
+use_files_from_git() {
+  local file
+  files_dir="$(mktemp -d)"
+  trap 'rm -rf "$files_dir"' EXIT
+  mkdir -p "${files_dir}/$(dirname "$WORKFLOW")"
+  for file in "$WORKFLOW" "$CONFIG" "$MANIFEST"; do
+    git cat-file blob "${1}:${file}" >"${files_dir}/${file}" \
+      || err "could not read ${file} from ${1:-the git index}"
+  done
+  cd -- "$files_dir"
+}
+
+if [[ $# -eq 0 ]]; then
+  :
+elif [[ $# -eq 1 && "$1" == --staged ]]; then
+  use_files_from_git ""
+elif [[ $# -eq 2 && "$1" == --commit && -n "$2" ]]; then
+  use_files_from_git "$2"
+else
+  err "usage: bin/check-release-please-schemas [--staged | --commit <commit>]"
+fi
+
+action_sha="$(sed -nE 's/.*googleapis\/release-please-action@([0-9a-f]{40}).*/\1/p' "$WORKFLOW")"
+[[ "$action_sha" =~ ^[0-9a-f]{40}$ ]] \
+  || err "expected one release-please-action commit in ${WORKFLOW}"
+
+bundle="$(curl -fsSL "${RAW}/release-please-action/${action_sha}/dist/index.js")" \
+  || err "could not download the release-please-action bundle"
+version="$(sed -nE "s/^exports\.VERSION = '([^']+)';.*/\1/p" <<<"$bundle")"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+  || err "expected one release-please version in the action's bundle"
+
+schemas="${RAW}/release-please/v${version}/schemas"
+printf 'release-please %s\n' "$version"
+check-jsonschema --schemafile "${schemas}/config.json" "$CONFIG"
+check-jsonschema --schemafile "${schemas}/manifest.json" "$MANIFEST"

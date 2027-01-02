@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # bin/setup — install developer tooling for release-mate.
-# Idempotent: re-running skips tools already on PATH.
+# Idempotent: re-running skips tools already on PATH, with a warning if
+# their version differs from the pinned one.
 #
 # Trust model
 # -----------
@@ -23,10 +24,13 @@
 #   5. Only then is the archive extracted and the binary copied to
 #      `~/.local/bin`.
 #
-# The only exception is `check-jsonschema`, which has no platform
-# binary release and is installed via Homebrew. Bumping a `*_VERSION`
-# constant requires regenerating the matching rows in
-# `bin/setup.shasums`.
+# The only exception is `check-jsonschema`, a Python package. uv installs
+# it into `.venv`, and `uv.lock` pins it and its dependencies by hash. If
+# the Python version in `.python-version` is missing, uv downloads it too.
+#
+# Bumping a `*_VERSION` constant requires regenerating the matching rows
+# in `bin/setup.shasums`. Keep `UV_VERSION` in step with the uv version
+# in `.github/workflows/ci.yml`.
 #
 # Static analyzers occasionally flag the curl + extract pattern as
 # "download then run / not pinned by hash" — the pinning happens at
@@ -41,6 +45,7 @@ readonly BIN_DIR="${HOME}/.local/bin"
 
 log() { printf '==> %s\n' "$*"; }
 err() { printf 'error: %s\n' "$*" >&2; exit 1; }
+warn() { printf 'warning: %s\n' "$*" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 readonly ARBITRE_VERSION="v3.3.0"
@@ -49,6 +54,7 @@ readonly GITLEAKS_VERSION="v8.30.1"
 readonly LEFTHOOK_VERSION="v2.1.14"
 readonly MADO_VERSION="v0.4.0"
 readonly SHELLCHECK_VERSION="v0.11.0"
+readonly UV_VERSION="0.13.9"
 
 sha256_of() {
   if have shasum; then
@@ -167,6 +173,28 @@ install_github_release_asset() {
   log "installed ${binary_name} ${version} to ${BIN_DIR}/${binary_name}"
 }
 
+# Warn if the copy of a tool on PATH is not the pinned version.
+#
+# Args:
+#   $1 binary name
+#   $2 pinned version (e.g. "v1.2.3")
+warn_on_version_mismatch() {
+  local binary_name="$1" pinned="${2#v}"
+  local output installed
+
+  output="$("$binary_name" --version 2>&1 || true)"
+  if [[ "$output" =~ [0-9]+\.[0-9]+\.[0-9]+ ]]; then
+    installed="${BASH_REMATCH[0]}"
+  else
+    warn "could not read the version of ${binary_name}; this repo pins ${pinned}"
+    return
+  fi
+
+  if [ "$installed" != "$pinned" ]; then
+    warn "${binary_name} ${installed} is installed, but this repo pins ${pinned}. To use the pinned version, remove $(command -v "$binary_name") and re-run bin/setup."
+  fi
+}
+
 # Install a tool from its GitHub release unless it is already on PATH.
 #
 # Args:
@@ -182,6 +210,7 @@ install_tool() {
 
   if have "$binary_name"; then
     log "${binary_name} already installed"
+    warn_on_version_mismatch "$binary_name" "$version"
     return
   fi
 
@@ -199,18 +228,6 @@ install_tool() {
   asset_name="${asset_name/\{os\}/$os}"
   asset_name="${asset_name/\{arch\}/$arch}"
   install_github_release_asset "$repo" "$binary_name" "$asset_name" "$version"
-}
-
-install_check_jsonschema() {
-  if have check-jsonschema; then
-    log "check-jsonschema already installed"
-    return
-  fi
-  if ! have brew; then
-    err "check-jsonschema not found and Homebrew unavailable. Install Homebrew (https://brew.sh) and re-run, or install check-jsonschema yourself."
-  fi
-  log "installing check-jsonschema via Homebrew"
-  brew install check-jsonschema
 }
 
 main() {
@@ -242,10 +259,21 @@ main() {
   install_tool committed crate-ci/committed "$COMMITTED_VERSION" \
     "committed-${COMMITTED_VERSION}-{arch}-{os}.tar.gz" \
     apple-darwin unknown-linux-musl x86_64 aarch64
-  install_check_jsonschema
+  install_tool uv astral-sh/uv "$UV_VERSION" \
+    "uv-{arch}-{os}.tar.gz" \
+    apple-darwin unknown-linux-musl x86_64 aarch64
 
+  # Wire the hooks before running uv, so that the secret scan and linters
+  # still run on commit if uv fails.
   log "wiring git hooks"
   lefthook install
+
+  # An older uv may already be on PATH. uv checks itself against
+  # `required-version` in pyproject.toml and stops if it is too old.
+  # --frozen installs from uv.lock as it is, whatever the user's own uv settings.
+  log "installing check-jsonschema into .venv"
+  uv sync --frozen --no-build \
+    || err "uv sync failed. Fix the uv error above, then run bin/setup again."
 
   case ":${original_path}:" in
     *":${BIN_DIR}:"*) ;;

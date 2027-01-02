@@ -31,11 +31,43 @@ jobs:
       - name: shellcheck
         uses: ludeeus/action-shellcheck@00b27aa7cb85167568cb48a3838b75f4265f2bca # 2.0.0
         with:
-          additional_files: bin/setup
+          additional_files: bin/setup bin/check-release-please-schemas
           severity: warning
 
       - name: mado
-        uses: akiomik/mado@176308a272e4057641ae1732e7b87c243b0c7829 # v0.4.0
+        uses: akiomik/mado@64a88ffa30107469893e0cee6ad41d0cb2f3222b # v0.5.0
+
+  # Separate from Lint because it runs third-party Python packages. uv.lock pins
+  # them by hash. Keep secrets out of this job.
+  schemas:
+    name: Schemas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.9
+          require-checksums: true
+
+      # Fails if uv.lock does not match pyproject.toml. --no-build stops uv from
+      # building packages from source, which would run build tools that uv.lock
+      # does not pin. The Python version comes from .python-version.
+      - name: Install check-jsonschema
+        run: uv sync --locked --no-build
+
+      # Keep these in step with the check-* hooks in lefthook.yml.
+      - name: check-jsonschema
+        run: |
+          uv run --no-sync check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
+          uv run --no-sync check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
+          uv run --no-sync bin/check-release-please-schemas
 
   contract:
     name: Action/workflow contract
