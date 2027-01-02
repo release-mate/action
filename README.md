@@ -178,11 +178,5 @@ To report a security issue in this action, see [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-Run `./bin/setup` once after cloning to install the developer toolchain
-(lefthook, arbitre, gitleaks, mado, committed) and wire up the git hooks.
-Supported on macOS and Linux.
-
-Pre-commit hooks lint the workflow YAML, scan for accidentally committed
-secrets, lint Markdown, and tidy whitespace before each commit. The commit-msg
-hook enforces [Conventional Commits](https://www.conventionalcommits.org/) so
-that release-please can compute version bumps correctly.
+See the [contributing guide](CONTRIBUTING.md) to set up your computer and send a
+change. [Maintainers](MAINTAINERS.md) lists who runs the project.
