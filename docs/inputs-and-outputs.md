@@ -27,13 +27,19 @@ All inputs are optional. Pass them under `with:`.
 | `skip-labeling` | `false` | Does not label release pull requests. Read the warning below first. |
 | `include-component-in-tag` | `false` | Has no effect. Set it in the config file instead. |
 | `path` | Empty | Has no effect. List paths under `packages` in the config file instead. |
-| `runs-on` | `ubuntu-latest` | The runner to use. Reusable workflow only. |
+| `runs-on` | `ubuntu-latest` | The runner to use. Reusable workflow only. Read the warning below first. |
 
 ### Take care with `skip-labeling`
 
 release-please uses the `autorelease: pending` label to find merged release pull
 requests. Without the label, it does not tag or release them. Only turn
 labels off if you add that label some other way.
+
+### Take care with `runs-on`
+
+The runner sees your app's private key and the token. Anyone who controls a
+self-hosted runner could take them. Only use a runner you trust, or keep the
+default, which GitHub hosts.
 
 ### Inputs that have no effect
 

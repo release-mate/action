@@ -25,7 +25,8 @@ runs. We do not trust commit messages, pull request text, or code from forks.
 | Way in | Who controls it | What protects it | Risk |
 |--------|-----------------|------------------|------|
 | The private key secret | Your organization | GitHub secrets, and who can push to your repositories | [Stolen key](#the-private-key-is-stolen) |
-| The inputs | Whoever edits your workflow | They are passed to the actions, never to a script | [Too much access](#the-app-has-too-much-access) |
+| The `runs-on` input | Whoever edits your workflow | The job uses a GitHub-hosted runner unless you change it | [Stolen key](#the-private-key-is-stolen) |
+| The other inputs | Whoever edits your workflow | They are passed to the actions, never to a script | [Too much access](#the-app-has-too-much-access) |
 | Commit and pull request text | Anyone whose change you merge | Release Mate never runs it | [Output text](#output-text-runs-as-code) |
 | The two actions we run | Their maintainers | Pinned to a full commit SHA | [Action taken over](#an-action-we-use-is-taken-over) |
 | This repository and its tags | Our maintainers | Pull requests, CI, two-factor authentication and locked releases | [Release Mate taken over](#release-mate-is-taken-over) |
@@ -59,15 +60,18 @@ Release Mate has no server, no open ports and no webhooks.
 ### The private key is stolen
 
 Anyone who can push a workflow to a repository that has the secret could use it
-to read the key. The key could also leak from the `.pem` file.
+to read the key. The key could also leak from the `.pem` file, or from the runner
+that does the job. The `runs-on` input picks that runner.
 
 **What we do:** Release Mate passes the key only to the step that gets the
 token. The [setup guide](app-setup.md) tells owners to share the secret only
 with repositories that need it, and how to replace the key.
 
 **What is left:** One key covers every repository where the app is installed. You
-control who can push to those repositories. If you think the key has leaked,
-[replace it](app-setup.md#change-the-private-key) right away.
+control who can push to those repositories, and which runner the job uses. Anyone
+who controls a self-hosted runner could take the key and the token, so only use
+one you trust. If you think the key has leaked, [replace
+it](app-setup.md#change-the-private-key) right away.
 
 ### An action we use is taken over
 

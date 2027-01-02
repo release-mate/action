@@ -11,19 +11,23 @@ To report a problem yourself, follow the [security policy](../SECURITY.md).
 |-------|-------------------|--------------|--------------------|
 | Dependency Review | Known problems in new or changed dependencies | Each pull request | Moderate or higher |
 | CodeQL | Weak spots in our workflows | Each pull request, and weekly | Security problems rated high or higher, and other errors |
+| Scorecard | Weak spots in how we look after the project | Each push to `main`, weekly, and when branch rules change | Does not run on pull requests |
 | arbitre | Mistakes in our workflows | Each pull request | Any error |
 | shellcheck | Mistakes in our shell scripts | Each pull request | Warning or higher |
 | gitleaks | Secrets | Each pull request | Any secret |
 | Dependabot alerts | New problems in dependencies we already use | All the time | Does not run on pull requests |
+
+CodeQL is turned on in the repository settings, so it has no workflow file here.
 
 ## Why we do not use fuzzing
 
 Fuzzing feeds random data to a program to find bugs. It works best on code that
 reads data from people you do not trust.
 
-Release Mate has no code like that. It passes your inputs to other actions, and
-never to a script of its own. The scripts in `bin` are only for work on this
-project, and do not run in your workflow.
+Release Mate has no code like that. It uses `runs-on` to pick the runner, and
+passes your other inputs to other actions. It never passes them to a script of
+its own. The scripts in `bin` are only for work on this project, and do not run
+in your workflow.
 
 This is why the OpenSSF Scorecard gives us no points for fuzzing. If we add code
 that reads untrusted data, we will add fuzzing for it.
