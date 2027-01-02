@@ -33,30 +33,30 @@ inputs:
     required: false
     default: "false"
   skip-labeling:
-    description: If true, do not apply labels to release pull requests.
+    description: If true, do not apply labels to release pull requests. release-please finds merged release pull requests by label, so it will not tag or release them unless you add the label yourself.
     required: false
     default: "false"
   include-component-in-tag:
-    description: If true, prefix tags and branches with the component name (monorepo style).
+    description: Has no effect. Set include-component-in-tag in the release-please configuration file instead.
     required: false
     default: "false"
   path:
-    description: Run release-please against a subdirectory of the repository rather than the root.
+    description: Has no effect. List paths under packages in the release-please configuration file instead.
     required: false
     default: ""
 
 outputs:
   release_created:
-    description: Whether release-please cut a release in this run.
+    description: Set to true when release-please released the root package in this run, otherwise empty. Use paths_released for packages in subdirectories.
     value: ${{ steps.release-please.outputs.release_created }}
   releases_created:
-    description: JSON map of paths to release_created flags (manifest mode).
+    description: Whether release-please released any package in this run (true or false).
     value: ${{ steps.release-please.outputs.releases_created }}
   paths_released:
     description: JSON array of paths that were released in this run.
     value: ${{ steps.release-please.outputs.paths_released }}
   tag_name:
-    description: Tag name release-please cut, when a release was created.
+    description: Tag name for the root package, when it was released in this run.
     value: ${{ steps.release-please.outputs.tag_name }}
   pr:
     description: JSON describing the release pull request, when one was opened or updated.
