@@ -238,11 +238,16 @@ main() {
     "uv-{arch}-{os}.tar.gz" \
     apple-darwin unknown-linux-musl x86_64 aarch64
 
-  log "installing check-jsonschema into .venv"
-  uv sync --locked --no-build
-
+  # Wire the hooks before running uv, so that the secret scan and linters
+  # still run on commit if uv fails.
   log "wiring git hooks"
   lefthook install
+
+  # An older uv may already be on PATH. uv checks itself against
+  # `required-version` in pyproject.toml and stops if it is too old.
+  log "installing check-jsonschema into .venv"
+  uv sync --locked --no-build \
+    || err "uv sync failed. If your uv is too old, upgrade it, then run bin/setup again."
 
   case ":${original_path}:" in
     *":${BIN_DIR}:"*) ;;
