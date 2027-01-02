@@ -97,7 +97,17 @@ No pull request? See [Fix common problems](troubleshooting.md).
 |-----------|---------|
 | `@v1` | The latest 1.x release. Updates reach you on their own. |
 | `@v1.2.0` | That release. You choose when to update. |
-| `@<full commit SHA>` | That exact code. This is the safest choice, as tags can be moved. |
+| `@<full commit SHA>` | That exact code. This is the safest choice. |
+
+From `v1.3.0` on, the tag for each release is locked, so it always points to the
+same code. `v1` moves to each new 1.x release. Tags older than `v1.3.0` are not
+locked.
+
+GitHub also signs each locked release. To check one, run:
+
+```bash
+gh release verify v1.3.0 --repo release-mate/action
+```
 
 [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot)
 can keep tags and commit SHAs up to date for you.

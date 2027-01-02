@@ -44,6 +44,14 @@ and cannot see secrets.
 
 A maintainer reviews and merges pull requests from bots.
 
+## Make releases safely
+
+Only make releases by merging the release pull request.
+
+Never create a GitHub Release for a major version tag, such as `v1` or `v2`.
+Releases are immutable, so that would lock the tag for good. We could not move it
+to newer versions.
+
 ## Change who has access
 
 A maintainer gives each person the least access they need. Members of the

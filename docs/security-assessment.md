@@ -62,11 +62,12 @@ steals your key.
 
 **What we do:** Changes to `main` go through a pull request and CI. Members of
 our organization must use two-factor authentication. Few people have access, and
-they are listed in [Maintainers](../MAINTAINERS.md).
+they are listed in [Maintainers](../MAINTAINERS.md). From `v1.3.0` on, releases
+are immutable: GitHub signs each one and locks its tag.
 
-**What is left:** Tags can be moved, and `v1` moves with each release. An
-organization owner can bypass the branch rules. For the most protection, pin
-Release Mate to a full commit SHA.
+**What is left:** `v1` moves with each release, and tags older than `v1.3.0` are
+not locked. An organization owner can bypass the branch rules. For the most
+protection, pin Release Mate to a full commit SHA.
 
 ### The app has too much access
 

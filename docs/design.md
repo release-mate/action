@@ -77,6 +77,6 @@ The inputs, outputs and secrets are the only interface. See
 2. This repository runs its own reusable workflow, which opens or updates the
    release pull request.
 3. A maintainer merges that pull request. The next run creates the version tag
-   and GitHub Release.
+   and GitHub Release. GitHub signs the release and locks its tag.
 4. The Publish workflow moves the major version tag, such as `v1`, to the new
    release.
