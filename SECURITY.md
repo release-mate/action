@@ -16,6 +16,13 @@ not heard back in that window, escalate by opening a public issue that
 states only that a security report is awaiting acknowledgement — do not
 include vulnerability detail.
 
+## Published vulnerabilities
+
+We publish confirmed vulnerabilities as [GitHub security
+advisories](https://github.com/release-mate/action/security/advisories). Each one
+says which versions are affected, how to tell if you are affected, and how to fix
+it. If the page is empty, we have not published any.
+
 ## Scope
 
 Release Mate holds no secrets server-side. The GitHub App's private key

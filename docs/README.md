@@ -22,3 +22,9 @@ a personal access token (PAT).
 
 - [Inputs and outputs](inputs-and-outputs.md)
 - [Fix common problems](troubleshooting.md)
+
+## Learn how it works
+
+- [Design](design.md)
+- [Security assessment](security-assessment.md)
+- [Dependencies](dependencies.md)
