@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/release-mate/action/actions/workflows/ci.yml/badge.svg)](https://github.com/release-mate/action/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/release-mate/action/badge)](https://securityscorecards.dev/viewer/?uri=github.com/release-mate/action)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/19161/baseline)](https://www.bestpractices.dev/projects/19161)
 [![License](https://img.shields.io/github/license/release-mate/action)](LICENSE)
 
 A reusable GitHub Actions workflow and composite action that run
