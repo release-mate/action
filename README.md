@@ -40,6 +40,9 @@ flowchart LR
 
 ## Usage
 
+New to Release Mate? The [user guides](docs/README.md) take you through setup,
+releases and common problems step by step.
+
 **Prerequisite:** your organization has registered a Release Mate GitHub App
 and installed it on the consumer repository. See
 [release-mate](https://github.com/release-mate) for setup. The app
